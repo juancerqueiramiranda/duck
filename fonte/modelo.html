@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duck: instaladores com a cara do seu app</title>
+<meta name="description" content="O Duck transforma seu app em um único .exe para Windows, com o nome, as cores e o vídeo que você escolher.">
+<meta name="theme-color" content="#e2f5fd">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="preload" href="onest.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Onest;src:url(onest.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--ceu:#e2f5fd;--raso:#21aede;--meio:#0a659c;--piso:#08487a;--pato:#ffd21f;--tinta:#17181c;--px:4px}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:500 18px/1.55 Onest,system-ui,sans-serif;color:var(--tinta);background:var(--piso);overflow-x:hidden}
+svg{display:block}
+h1,h2{font-weight:800;letter-spacing:-.045em;line-height:.98;text-wrap:balance}
+h2{font-size:clamp(38px,5.2vw,76px)}
+.wrap{width:min(1240px,100% - 48px);margin-inline:auto}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:4px}
+.btn{display:inline-block;border:0;padding:19px 30px;background:var(--pato);color:var(--tinta);font:750 20px/1.1 Onest,sans-serif;text-decoration:none;cursor:pointer;
+clip-path:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px))}
+.btn:hover{background:#ffdf55}.btn:active{background:#f0a800}
+.btn:focus-visible{outline:0;background:var(--tinta);color:#fff}
+
+/* topo: ceu, sol e a linha da agua */
+#topo{position:relative;height:max(100svh,740px);max-height:1100px;background:var(--ceu);overflow:hidden}
+#piscina{position:absolute;inset:0;width:100%;height:100%}
+#topo .wrap{position:relative;padding-top:30px;pointer-events:none}
+#topo a{pointer-events:auto}
+#topo header svg{height:44px;width:auto}
+h1{font-size:clamp(46px,min(7.4vw,12.4vh),116px);margin-top:clamp(34px,6.4vh,70px)}
+h1 span{display:block}
+.sub{font-size:clamp(18px,1.6vw,22px);line-height:1.45;max-width:39em;text-wrap:pretty;margin:22px 0 26px}
+.acao{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.acao small{font-size:16px;line-height:1.45;max-width:30em}.acao a.leve{font-weight:700;color:inherit;text-underline-offset:4px;padding:10px 0}
+
+/* raso: a amostra */
+#amostra{background:var(--raso);padding:clamp(40px,6vw,84px) 0 clamp(90px,10vw,150px)}
+.grade{display:grid;grid-template-columns:minmax(280px,370px) 1fr;gap:clamp(28px,4.6vw,72px);align-items:center}
+.grade{grid-template-areas:"t j""c j";row-gap:28px}.tit{grid-area:t;align-self:end}.caixa{grid-area:j}.ctrl{grid-area:c;align-self:start}.tit p{margin-top:16px}
+fieldset{border:0;padding:0;min-width:0}
+label.t,legend{display:block;font-weight:700;font-size:16px;margin-bottom:7px;padding:0}
+.campo{margin-bottom:20px}
+input[type=text]{width:100%;height:50px;padding:0 15px;border:0;border-radius:4px;background:#fff;color:var(--tinta);font:500 18px Onest,sans-serif}
+.op{display:flex;gap:12px}
+.op label{position:relative;cursor:pointer}
+.op input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.op i{display:grid;place-items:center;width:58px;height:58px;border-radius:4px;overflow:hidden}
+.op input:checked+i,.op .on i{box-shadow:0 0 0 3px var(--raso),0 0 0 7px var(--tinta)}
+.op input:focus-visible+i{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--tinta)}
+#videos label{font-weight:600;font-size:15px;text-align:center}
+#videos i{width:74px;margin-bottom:9px;background:#fff 82% 50%/cover}
+#videos .nada{background:#5130c4 linear-gradient(var(--pato),var(--pato)) 50% 68%/28px 9px no-repeat}
+#videos .meu svg{width:26px;height:26px;stroke:var(--tinta);stroke-width:2.6;fill:none}
+#aviso{font-size:15px;line-height:1.4}#aviso:not(:empty){margin-top:10px}
+#cores i{grid-template:1fr/2fr 1fr;place-items:stretch}
+
+.caixa{container-type:inline-size;min-width:0}
+#janela{--bg:#5130c4;--deep:#3a1f9a;--btn:#ffcf3d;--ink:#1d0f52;position:relative;aspect-ratio:16/10.4;border-radius:14px;overflow:hidden;background:var(--bg);color:#fff8e6;box-shadow:0 26px 50px -14px #063c5c99;transition:background .5s}
+#filme{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.veu{position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 40%,transparent 62%)}
+.sem #filme,.sem .veu{display:none}
+#logo{display:none;position:absolute;right:11cqw;top:50%;width:26cqw;height:auto;margin-top:-15cqw;border-radius:5.4cqw;transform:rotate(6deg);animation:boia 5s ease-in-out infinite}
+.sombra{display:none;position:absolute;right:13cqw;top:calc(50% + 14.5cqw);width:22cqw;height:1.8cqw;border-radius:9cqw;background:var(--deep);opacity:.6}
+.sem #logo,.sem .sombra{display:block}
+@keyframes boia{50%{transform:translateY(-1.6cqw) rotate(4deg)}}
+.ctl{position:absolute;top:2.4cqw;right:2.6cqw;display:flex;gap:2.4cqw}
+.ctl svg{width:1.8cqw;height:1.8cqw;min-width:12px;min-height:12px;stroke:#fff8e6;stroke-width:2.4;fill:none;stroke-linecap:round}
+.txt{position:absolute;left:6cqw;top:0;bottom:0;width:43cqw;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.ctl{padding:1.1cqw 1.5cqw;margin:-1.1cqw -1.5cqw;border-radius:99px;background:#120c3a73}
+#nome{font-weight:800;letter-spacing:-.04em;line-height:1.08;white-space:nowrap}
+#frase{font-size:max(15px,2.15cqw);line-height:1.35;margin:1.3cqw 0 3cqw;overflow-wrap:anywhere;min-height:2.7em}
+#ir{position:relative;width:19cqw;min-width:138px;height:max(50px,6.6cqw);border:0;border-radius:1.4cqw;overflow:hidden;background:var(--deep);color:var(--ink);font:750 max(17px,2.3cqw) Onest,sans-serif;cursor:pointer;transition:width .45s cubic-bezier(.3,1.35,.5,1),background .5s}
+#ir b{position:absolute;inset:0 auto 0 0;width:100%;background:var(--btn);transition:background .5s}
+#ir span{position:relative}
+#ir:focus-visible{outline-color:#fff}
+#janela[data-e=indo] #ir{width:35cqw;color:#fff8e6;cursor:default}
+#janela[data-e=pronto] #ir{width:25cqw}
+#ir em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;color:var(--ink);clip-path:inset(0 calc(100% - var(--p,100%)) 0 0)}
+#janela[data-e=indo] #ir span{opacity:.95}
+.marca{display:flex;align-items:center;gap:10px;margin-top:2.6cqw;font-size:max(14px,1.75cqw);cursor:pointer}
+#janela:not([data-e=oi]) .marca{visibility:hidden}
+.marca input{accent-color:var(--btn);width:max(17px,2cqw);height:max(17px,2cqw);margin:0}
+.nota{margin-top:18px;font-size:16px}
+@container (max-width:560px){
+#janela{aspect-ratio:10/13.6}
+#filme{height:54%}.veu{inset:0 0 45.9%;background:linear-gradient(0deg,var(--bg),transparent 30%)}
+.txt{left:24px;right:24px;width:auto;top:55%;justify-content:flex-start}#logo{width:42cqw;right:29cqw;top:27%;margin-top:-21cqw;border-radius:9cqw}.sombra{width:34cqw;right:33cqw;top:calc(27% + 26cqw);height:8px}
+#ir{border-radius:8px}#frase{min-height:0;margin:4px 0 16px}.marca{margin-top:14px}
+.ctl{top:16px;right:16px;gap:16px}
+#janela[data-e=indo] #ir{width:100%}#janela[data-e=pronto] #ir{width:170px}
+}
+
+/* meio: o peso */
+.onda{display:block;width:100%;height:36px;margin-bottom:-1px}
+#leve{position:relative;background:var(--meio);color:#fff;padding:clamp(50px,6vw,90px) 0 clamp(110px,11vw,170px)}
+#leve>.onda,#piso>.onda{position:absolute;left:0;bottom:100%}
+#leve :focus-visible,#piso :focus-visible{outline-color:#fff}
+.peso{display:grid;grid-template-columns:1fr minmax(260px,440px);gap:clamp(36px,7vw,110px);align-items:center}
+.peso p.g{font-size:clamp(19px,1.8vw,23px);line-height:1.45;margin:22px 0 0;max-width:30em}
+.disq{width:100%;height:auto}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:34px clamp(36px,7vw,110px);margin:clamp(56px,7vw,100px) 0 0}
+dt{font-weight:750;font-size:22px;letter-spacing:-.02em}
+dd{margin:5px 0 0;max-width:31em;color:#e2f5fd}
+
+/* piso de azulejo */
+#piso{position:relative;padding:clamp(56px,6vw,84px) 0 90px;color:#fff;background:var(--piso)}
+#mosaico{width:100%;height:auto;margin-bottom:clamp(40px,5vw,64px)}
+#piso .acao{justify-content:space-between}#piso [data-baixar]{justify-content:flex-start}
+#piso p{font-size:clamp(19px,1.8vw,23px);max-width:24em;line-height:1.4}
+@media (max-width:900px){.grade,.peso{grid-template-columns:minmax(0,1fr)}.grade{grid-template-areas:"t""j""c"}.disq{max-width:320px}}
+@media (max-width:640px){dl{grid-template-columns:1fr;gap:26px}.wrap{width:calc(100% - 40px)}#topo header svg{height:38px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<section id="topo">
+<canvas id="piscina" aria-hidden="true"></canvas>
+<div class="wrap">
+<header>{{LOGO}}</header>
+<h1>Instaladores com a cara <span>do seu app</span></h1>
+<p class="sub">O Duck transforma seu app em um único .exe para Windows. Você escolhe o nome, as cores e, se quiser, coloca um vídeo. Quem baixa só clica em Instalar.</p>
+<div class="acao" data-baixar></div>
+</div>
+</section>
+<main>
+<section id="amostra"><div class="wrap grade">
+<div class="tit">
+<h2>Monte um aqui mesmo</h2>
+<p>Mude o que quiser e clique em Instalar para ver o que a pessoa vai ver.</p>
+</div>
+<div class="ctrl">
+<div class="campo"><label class="t" for="cn">Nome</label><input id="cn" type="text" maxlength="16" value="Seu app" autocomplete="off" spellcheck="false"></div>
+<div class="campo"><label class="t" for="cf">Frase</label><input id="cf" type="text" maxlength="60" value="Pronto para decolar." autocomplete="off"></div>
+<fieldset class="campo"><legend>Vídeo</legend><div class="op" id="videos">
+<label><input type="radio" name="v" value="espaco" checked><i style="background-image:url(espaco.jpg)"></i>Espaço</label>
+<label><input type="radio" name="v" value="piscina"><i style="background-image:url(piscina.jpg)"></i>Piscina</label>
+<label><input type="radio" name="v" value=""><i class="nada"></i>Nenhum</label>
+<label class="meu"><input id="arq" type="file" accept=".mp4,.mov,.m4v,video/mp4,video/quicktime"><i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></i>O meu</label></div>
+<p id="aviso" role="status"></p></fieldset>
+<fieldset><legend>Cores</legend><div class="op" id="cores"></div></fieldset>
+</div>
+<div class="caixa">
+<div id="janela" data-e="oi">
+<video id="filme" muted loop playsinline preload="none" poster="espaco.jpg" aria-hidden="true" tabindex="-1"></video><div class="veu"></div><div class="sombra"></div><img id="logo" src="logo.jpg" alt="" width="420" height="420" loading="lazy">
+<div class="ctl" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 10h14"/></svg><svg viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16"/></svg></div>
+<div class="txt"><div id="nome">Seu app</div><div id="frase" aria-live="polite">Pronto para decolar.</div>
+<button id="ir" type="button"><b></b><span>Instalar</span><em aria-hidden="true">Instalar</em></button>
+<label class="marca"><input type="checkbox" checked> Atalho na área de trabalho</label></div>
+</div>
+<p class="nota">É só uma amostra. Nada é instalado no seu computador.</p>
+</div>
+</div></section>
+<section id="leve">{{ONDA_MEIO}}<div class="wrap">
+<div class="peso"><div>
+<h2>Caberia três vezes em um disquete</h2>
+<p class="g">O Duck ocupa 0,4&nbsp;MB dentro do instalador, e um disquete guarda 1,44&nbsp;MB. O resto é o seu app e o vídeo, se você colocar um.</p>
+</div>{{DISQUETE}}</div>
+<dl>
+<div><dt>Um arquivo só</dt><dd>A pessoa baixa o .exe e abre. O Duck não precisa de Java, Python nem nada instalado antes.</dd></div>
+<div><dt>Atualiza por cima</dt><dd>A versão nova entra no lugar da antiga, sem precisar desinstalar.</dd></div>
+<div><dt>Desinstala limpo</dt><dd>Não sobra nada na pasta do app. Os dados da pessoa só são apagados se ela marcar.</dd></div>
+<div><dt>Pergunta antes</dt><dd>Criar atalho e abrir junto com o Windows ficam por conta de quem instala.</dd></div>
+</dl>
+</div></section>
+</main>
+<footer id="piso">{{ONDA_PISO}}<div class="wrap">{{MOSAICO}}
+<div class="acao"><p>Seu app pronto para mandar para quem quiser.</p><div class="acao" data-baixar></div></div>
+</div></footer>
+<script>
+{{SCRIPT}}
+</script>
+</body>
+</html>

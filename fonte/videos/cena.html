@@ -1,0 +1,26 @@
+<body style="margin:0"><canvas id=c width=1280 height=800></canvas><script type=module>
+import {cores,nadando,onda} from './pato.mjs';
+const g=c.getContext('2d'),W=1280,H=800,T=6,TAU=Math.PI*2,rnd=i=>{const n=Math.sin(i*127.1+3)*43758.5;return n-Math.floor(n)};
+const circ=(x,y,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()};
+function planeta(x,y,r,a,b,anel){g.save();circ(x,y,r,a);g.beginPath();g.arc(x,y,r,0,TAU);g.clip();circ(x-r*.45,y+r*.4,r*1.05,b);g.restore();if(anel){g.save();g.translate(x,y);g.rotate(-.35);g.strokeStyle=anel;g.lineWidth=r*.16;g.beginPath();g.ellipse(0,0,r*1.65,r*.42,0,-.35,Math.PI+.35);g.stroke();g.restore()}}
+function espaco(t){const u=t/T;g.fillStyle='#1d1259';g.fillRect(0,0,W,H);
+ circ(1010,380,520,'#261970');circ(1010,380,370,'#322189');
+ for(let i=0;i<90;i++){const n=1+i%3,y=(rnd(i)*H+u*n*H)%H,x=rnd(i+200)*W;g.fillStyle=['#8f7df0','#cfc4ff','#fff'][i%3];g.beginPath();g.roundRect(x,y,2+n,(2+n)*(1+n*1.6),3);g.fill()}
+ const cai=(f,x,r,...k)=>planeta(x,-r*2+((u+f)%1)*(H+r*4),r,...k);
+ cai(.12,1165,86,'#ff8a5c','#ff6d6d');cai(.62,800,54,'#38d0e8','#219fc9','#ffcf3d');cai(.4,640,20,'#ff7ac0','#e2559f');
+ const x=985+Math.sin(u*TAU)*14,y=370+Math.sin(u*TAU*2)*12;g.save();g.translate(x,y);g.rotate(Math.sin(u*TAU)*.05+.08);
+ const k=1+.12*Math.sin(u*TAU*18)+.07*Math.sin(u*TAU*29);
+ const chama=(w,h,f)=>{g.fillStyle=f;g.beginPath();g.moveTo(-w,150);g.quadraticCurveTo(-w*1.1,150+h*.5,0,150+h);g.quadraticCurveTo(w*1.1,150+h*.5,w,150);g.fill()};
+ chama(46,190*k,'#ff6f4d');chama(32,135*k,'#ffb03d');chama(17,80*k,'#fff0c4');
+ g.fillStyle='#ff6f4d';for(const s of[-1,1]){g.beginPath();g.moveTo(s*60,40);g.quadraticCurveTo(s*132,80,s*124,176);g.quadraticCurveTo(s*96,140,s*52,140);g.fill()}
+ const corpo=()=>{g.beginPath();g.moveTo(0,-215);g.bezierCurveTo(78,-140,96,10,58,150);g.lineTo(-58,150);g.bezierCurveTo(-96,10,-78,-140,0,-215)};
+ corpo();g.fillStyle='#fff4e4';g.fill();g.save();corpo();g.clip();g.fillStyle='#e6d6ea';g.fillRect(28,-220,90,400);g.fillStyle='#ff6f4d';g.beginPath();g.ellipse(0,-215,120,88,0,0,TAU);g.fill();g.fillStyle='#ffcf3d';g.fillRect(-100,122,200,30);g.restore();
+ circ(0,-38,42,'#ffcf3d');circ(0,-38,31,'#249fd0');circ(-9,-47,11,'#a9ecff');g.restore()}
+function piscina(t){const u=t/T,P=16,Y=500;g.fillStyle='#e2f5fd';g.fillRect(0,0,W,H);
+ circ(1130,150,82,'#ffd21f');
+ const on=(cor,cr,y,d)=>{for(let i=-7;i*P<W+P;i++){const h=onda[((i%6)+6)%6],x=(i+d)*P;if(cr){g.fillStyle=cr;g.fillRect(x,y-h*P,P+1,P)}g.fillStyle=cor;g.fillRect(x,y-h*P+(cr?P:0),P+1,H)}};
+ on('#38c6f4','#7fddfa',Y,u*6);
+ const x=800+Math.sin(u*TAU)*36,y=Y-11.6*P+Math.sin(u*TAU*3)*8;nadando.forEach((l,j)=>[...l].forEach((k,i)=>{if(cores[k]){g.fillStyle=cores[k];g.fillRect(Math.round(x+i*P),Math.round(y+j*P),P,P)}}));
+ on('#21aede','',Y+4*P,6-u*6)}
+window.quadro=(n,t)=>{({espaco,piscina})[n](t);return c.toDataURL('image/jpeg',.95)};window.ok=1
+</script>

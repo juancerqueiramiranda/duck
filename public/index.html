@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duck: instaladores com a cara do seu app</title>
+<meta name="description" content="O Duck transforma seu app em um único .exe para Windows, com o nome, as cores e o vídeo que você escolher.">
+<meta name="theme-color" content="#e2f5fd">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="preload" href="onest.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Onest;src:url(onest.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--ceu:#e2f5fd;--raso:#21aede;--meio:#0a659c;--piso:#08487a;--pato:#ffd21f;--tinta:#17181c;--px:4px}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:500 18px/1.55 Onest,system-ui,sans-serif;color:var(--tinta);background:var(--piso);overflow-x:hidden}
+svg{display:block}
+h1,h2{font-weight:800;letter-spacing:-.045em;line-height:.98;text-wrap:balance}
+h2{font-size:clamp(38px,5.2vw,76px)}
+.wrap{width:min(1240px,100% - 48px);margin-inline:auto}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:4px}
+.btn{display:inline-block;border:0;padding:19px 30px;background:var(--pato);color:var(--tinta);font:750 20px/1.1 Onest,sans-serif;text-decoration:none;cursor:pointer;
+clip-path:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px))}
+.btn:hover{background:#ffdf55}.btn:active{background:#f0a800}
+.btn:focus-visible{outline:0;background:var(--tinta);color:#fff}
+
+/* topo: ceu, sol e a linha da agua */
+#topo{position:relative;height:max(100svh,740px);max-height:1100px;background:var(--ceu);overflow:hidden}
+#piscina{position:absolute;inset:0;width:100%;height:100%}
+#topo .wrap{position:relative;padding-top:30px;pointer-events:none}
+#topo a{pointer-events:auto}
+#topo header svg{height:44px;width:auto}
+h1{font-size:clamp(46px,min(7.4vw,12.4vh),116px);margin-top:clamp(34px,6.4vh,70px)}
+h1 span{display:block}
+.sub{font-size:clamp(18px,1.6vw,22px);line-height:1.45;max-width:39em;text-wrap:pretty;margin:22px 0 26px}
+.acao{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.acao small{font-size:16px;line-height:1.45;max-width:30em}.acao a.leve{font-weight:700;color:inherit;text-underline-offset:4px;padding:10px 0}
+
+/* raso: a amostra */
+#amostra{background:var(--raso);padding:clamp(40px,6vw,84px) 0 clamp(90px,10vw,150px)}
+.grade{display:grid;grid-template-columns:minmax(280px,370px) 1fr;gap:clamp(28px,4.6vw,72px);align-items:center}
+.grade{grid-template-areas:"t j""c j";row-gap:28px}.tit{grid-area:t;align-self:end}.caixa{grid-area:j}.ctrl{grid-area:c;align-self:start}.tit p{margin-top:16px}
+fieldset{border:0;padding:0;min-width:0}
+label.t,legend{display:block;font-weight:700;font-size:16px;margin-bottom:7px;padding:0}
+.campo{margin-bottom:20px}
+input[type=text]{width:100%;height:50px;padding:0 15px;border:0;border-radius:4px;background:#fff;color:var(--tinta);font:500 18px Onest,sans-serif}
+.op{display:flex;gap:12px}
+.op label{position:relative;cursor:pointer}
+.op input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.op i{display:grid;place-items:center;width:58px;height:58px;border-radius:4px;overflow:hidden}
+.op input:checked+i,.op .on i{box-shadow:0 0 0 3px var(--raso),0 0 0 7px var(--tinta)}
+.op input:focus-visible+i{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--tinta)}
+#videos label{font-weight:600;font-size:15px;text-align:center}
+#videos i{width:74px;margin-bottom:9px;background:#fff 82% 50%/cover}
+#videos .nada{background:#5130c4 linear-gradient(var(--pato),var(--pato)) 50% 68%/28px 9px no-repeat}
+#videos .meu svg{width:26px;height:26px;stroke:var(--tinta);stroke-width:2.6;fill:none}
+#aviso{font-size:15px;line-height:1.4}#aviso:not(:empty){margin-top:10px}
+#cores i{grid-template:1fr/2fr 1fr;place-items:stretch}
+
+.caixa{container-type:inline-size;min-width:0}
+#janela{--bg:#5130c4;--deep:#3a1f9a;--btn:#ffcf3d;--ink:#1d0f52;position:relative;aspect-ratio:16/10.4;border-radius:14px;overflow:hidden;background:var(--bg);color:#fff8e6;box-shadow:0 26px 50px -14px #063c5c99;transition:background .5s}
+#filme{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.veu{position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 40%,transparent 62%)}
+.sem #filme,.sem .veu{display:none}
+#logo{display:none;position:absolute;right:11cqw;top:50%;width:26cqw;height:auto;margin-top:-15cqw;border-radius:5.4cqw;transform:rotate(6deg);animation:boia 5s ease-in-out infinite}
+.sombra{display:none;position:absolute;right:13cqw;top:calc(50% + 14.5cqw);width:22cqw;height:1.8cqw;border-radius:9cqw;background:var(--deep);opacity:.6}
+.sem #logo,.sem .sombra{display:block}
+@keyframes boia{50%{transform:translateY(-1.6cqw) rotate(4deg)}}
+.ctl{position:absolute;top:2.4cqw;right:2.6cqw;display:flex;gap:2.4cqw}
+.ctl svg{width:1.8cqw;height:1.8cqw;min-width:12px;min-height:12px;stroke:#fff8e6;stroke-width:2.4;fill:none;stroke-linecap:round}
+.txt{position:absolute;left:6cqw;top:0;bottom:0;width:43cqw;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.ctl{padding:1.1cqw 1.5cqw;margin:-1.1cqw -1.5cqw;border-radius:99px;background:#120c3a73}
+#nome{font-weight:800;letter-spacing:-.04em;line-height:1.08;white-space:nowrap}
+#frase{font-size:max(15px,2.15cqw);line-height:1.35;margin:1.3cqw 0 3cqw;overflow-wrap:anywhere;min-height:2.7em}
+#ir{position:relative;width:19cqw;min-width:138px;height:max(50px,6.6cqw);border:0;border-radius:1.4cqw;overflow:hidden;background:var(--deep);color:var(--ink);font:750 max(17px,2.3cqw) Onest,sans-serif;cursor:pointer;transition:width .45s cubic-bezier(.3,1.35,.5,1),background .5s}
+#ir b{position:absolute;inset:0 auto 0 0;width:100%;background:var(--btn);transition:background .5s}
+#ir span{position:relative}
+#ir:focus-visible{outline-color:#fff}
+#janela[data-e=indo] #ir{width:35cqw;color:#fff8e6;cursor:default}
+#janela[data-e=pronto] #ir{width:25cqw}
+#ir em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;color:var(--ink);clip-path:inset(0 calc(100% - var(--p,100%)) 0 0)}
+#janela[data-e=indo] #ir span{opacity:.95}
+.marca{display:flex;align-items:center;gap:10px;margin-top:2.6cqw;font-size:max(14px,1.75cqw);cursor:pointer}
+#janela:not([data-e=oi]) .marca{visibility:hidden}
+.marca input{accent-color:var(--btn);width:max(17px,2cqw);height:max(17px,2cqw);margin:0}
+.nota{margin-top:18px;font-size:16px}
+@container (max-width:560px){
+#janela{aspect-ratio:10/13.6}
+#filme{height:54%}.veu{inset:0 0 45.9%;background:linear-gradient(0deg,var(--bg),transparent 30%)}
+.txt{left:24px;right:24px;width:auto;top:55%;justify-content:flex-start}#logo{width:42cqw;right:29cqw;top:27%;margin-top:-21cqw;border-radius:9cqw}.sombra{width:34cqw;right:33cqw;top:calc(27% + 26cqw);height:8px}
+#ir{border-radius:8px}#frase{min-height:0;margin:4px 0 16px}.marca{margin-top:14px}
+.ctl{top:16px;right:16px;gap:16px}
+#janela[data-e=indo] #ir{width:100%}#janela[data-e=pronto] #ir{width:170px}
+}
+
+/* meio: o peso */
+.onda{display:block;width:100%;height:36px;margin-bottom:-1px}
+#leve{position:relative;background:var(--meio);color:#fff;padding:clamp(50px,6vw,90px) 0 clamp(110px,11vw,170px)}
+#leve>.onda,#piso>.onda{position:absolute;left:0;bottom:100%}
+#leve :focus-visible,#piso :focus-visible{outline-color:#fff}
+.peso{display:grid;grid-template-columns:1fr minmax(260px,440px);gap:clamp(36px,7vw,110px);align-items:center}
+.peso p.g{font-size:clamp(19px,1.8vw,23px);line-height:1.45;margin:22px 0 0;max-width:30em}
+.disq{width:100%;height:auto}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:34px clamp(36px,7vw,110px);margin:clamp(56px,7vw,100px) 0 0}
+dt{font-weight:750;font-size:22px;letter-spacing:-.02em}
+dd{margin:5px 0 0;max-width:31em;color:#e2f5fd}
+
+/* piso de azulejo */
+#piso{position:relative;padding:clamp(56px,6vw,84px) 0 90px;color:#fff;background:var(--piso)}
+#mosaico{width:100%;height:auto;margin-bottom:clamp(40px,5vw,64px)}
+#piso .acao{justify-content:space-between}#piso [data-baixar]{justify-content:flex-start}
+#piso p{font-size:clamp(19px,1.8vw,23px);max-width:24em;line-height:1.4}
+@media (max-width:900px){.grade,.peso{grid-template-columns:minmax(0,1fr)}.grade{grid-template-areas:"t""j""c"}.disq{max-width:320px}}
+@media (max-width:640px){dl{grid-template-columns:1fr;gap:26px}.wrap{width:calc(100% - 40px)}#topo header svg{height:38px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<section id="topo">
+<canvas id="piscina" aria-hidden="true"></canvas>
+<div class="wrap">
+<header><svg viewBox="0 0 62 16" shape-rendering="crispEdges" role="img" aria-label="Duck"><path fill="#ffd21f" d="M5 0h2v1h-2zM8 0h2v1h-2zM6 1h3v1h-3zM4 2h7v1h-7zM4 3h9v1h-9zM3 4h10v1h-10zM2 5h12v1h-12zM1 7h3v1h-3zM9 7h1v1h-1zM1 8h3v1h-3zM9 8h1v1h-1zM1 9h4v1h-4zM8 9h2v1h-2zM2 10h7v1h-7zM2 11h8v1h-8zM3 12h10v1h-10zM3 13h9v1h-9zM2 14h11v1h-11zM1 15h13v1h-13z"/><path fill="#ffec8a" d="M2 3h2v1h-2zM1 4h2v1h-2zM1 5h1v1h-1z"/><path fill="#17181c" d="M0 6h15v1h-15zM4 7h1v1h-1zM7 7h2v1h-2zM10 7h1v1h-1zM13 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h2v1h-2zM5 9h3v1h-3z"/><path fill="#ffffff" d="M5 7h1v1h-1zM11 7h1v1h-1z"/><path fill="#5a5f6e" d="M6 7h1v1h-1zM12 7h1v1h-1zM5 8h1v1h-1zM11 8h1v1h-1z"/><path fill="#ff9c4a" d="M10 9h2v1h-2z"/><path fill="#ff7a1a" d="M12 9h3v1h-3zM9 10h7v1h-7z"/><path fill="#f0a800" d="M1 10h1v1h-1zM1 11h1v1h-1zM1 12h2v1h-2zM2 13h1v1h-1zM1 14h1v1h-1zM0 15h1v1h-1z"/><path fill="#d95a0c" d="M10 11h5v1h-5z"/><path fill="#17181c" d="M25 4h3v1h-3zM52 4h3v1h-3zM25 5h3v1h-3zM52 5h3v1h-3zM25 6h3v1h-3zM52 6h3v1h-3zM20 7h8v1h-8zM30 7h3v1h-3zM36 7h3v1h-3zM42 7h7v1h-7zM52 7h3v1h-3zM58 7h3v1h-3zM19 8h9v1h-9zM30 8h3v1h-3zM36 8h3v1h-3zM41 8h9v1h-9zM52 8h3v1h-3zM57 8h3v1h-3zM19 9h3v1h-3zM25 9h3v1h-3zM30 9h3v1h-3zM36 9h3v1h-3zM41 9h3v1h-3zM47 9h3v1h-3zM52 9h3v1h-3zM56 9h3v1h-3zM19 10h3v1h-3zM25 10h3v1h-3zM30 10h3v1h-3zM36 10h3v1h-3zM41 10h3v1h-3zM52 10h6v1h-6zM19 11h3v1h-3zM25 11h3v1h-3zM30 11h3v1h-3zM36 11h3v1h-3zM41 11h3v1h-3zM52 11h5v1h-5zM19 12h3v1h-3zM25 12h3v1h-3zM30 12h3v1h-3zM36 12h3v1h-3zM41 12h3v1h-3zM52 12h6v1h-6zM19 13h9v1h-9zM30 13h9v1h-9zM41 13h3v1h-3zM47 13h3v1h-3zM52 13h3v1h-3zM56 13h3v1h-3zM19 14h9v1h-9zM30 14h9v1h-9zM41 14h9v1h-9zM52 14h3v1h-3zM57 14h3v1h-3zM20 15h8v1h-8zM31 15h8v1h-8zM42 15h7v1h-7zM52 15h3v1h-3zM58 15h3v1h-3z"/></svg></header>
+<h1>Instaladores com a cara <span>do seu app</span></h1>
+<p class="sub">O Duck transforma seu app em um único .exe para Windows. Você escolhe o nome, as cores e, se quiser, coloca um vídeo. Quem baixa só clica em Instalar.</p>
+<div class="acao" data-baixar></div>
+</div>
+</section>
+<main>
+<section id="amostra"><div class="wrap grade">
+<div class="tit">
+<h2>Monte um aqui mesmo</h2>
+<p>Mude o que quiser e clique em Instalar para ver o que a pessoa vai ver.</p>
+</div>
+<div class="ctrl">
+<div class="campo"><label class="t" for="cn">Nome</label><input id="cn" type="text" maxlength="16" value="Seu app" autocomplete="off" spellcheck="false"></div>
+<div class="campo"><label class="t" for="cf">Frase</label><input id="cf" type="text" maxlength="60" value="Pronto para decolar." autocomplete="off"></div>
+<fieldset class="campo"><legend>Vídeo</legend><div class="op" id="videos">
+<label><input type="radio" name="v" value="espaco" checked><i style="background-image:url(espaco.jpg)"></i>Espaço</label>
+<label><input type="radio" name="v" value="piscina"><i style="background-image:url(piscina.jpg)"></i>Piscina</label>
+<label><input type="radio" name="v" value=""><i class="nada"></i>Nenhum</label>
+<label class="meu"><input id="arq" type="file" accept=".mp4,.mov,.m4v,video/mp4,video/quicktime"><i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></i>O meu</label></div>
+<p id="aviso" role="status"></p></fieldset>
+<fieldset><legend>Cores</legend><div class="op" id="cores"></div></fieldset>
+</div>
+<div class="caixa">
+<div id="janela" data-e="oi">
+<video id="filme" muted loop playsinline preload="none" poster="espaco.jpg" aria-hidden="true" tabindex="-1"></video><div class="veu"></div><div class="sombra"></div><img id="logo" src="logo.jpg" alt="" width="420" height="420" loading="lazy">
+<div class="ctl" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 10h14"/></svg><svg viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16"/></svg></div>
+<div class="txt"><div id="nome">Seu app</div><div id="frase" aria-live="polite">Pronto para decolar.</div>
+<button id="ir" type="button"><b></b><span>Instalar</span><em aria-hidden="true">Instalar</em></button>
+<label class="marca"><input type="checkbox" checked> Atalho na área de trabalho</label></div>
+</div>
+<p class="nota">É só uma amostra. Nada é instalado no seu computador.</p>
+</div>
+</div></section>
+<section id="leve"><svg class="onda" aria-hidden="true" shape-rendering="crispEdges"><defs><pattern id="o1" width="72" height="36" patternUnits="userSpaceOnUse"><path fill="#0a659c" d="M0 24h12v12h-12zM36 24h12v12h-12zM48 12h24v24h-24z"/></pattern></defs><rect width="100%" height="36" fill="url(#o1)"/></svg><div class="wrap">
+<div class="peso"><div>
+<h2>Caberia três vezes em um disquete</h2>
+<p class="g">O Duck ocupa 0,4&nbsp;MB dentro do instalador, e um disquete guarda 1,44&nbsp;MB. O resto é o seu app e o vídeo, se você colocar um.</p>
+</div><svg class="disq" viewBox="0 0 96 96" role="img" aria-label="Disquete com três patos do Duck na etiqueta, e ainda sobra espaço"><path fill="#17181c" d="M4 0h80v4h4v4h4v4h4v80h-4v4H4v-4H0V4h4z"/><path fill="#c9d3e0" d="M24 0h48v30H24z"/><path fill="#17181c" d="M54 5h11v20H54z"/><path fill="#fff" d="M12 40h72v56H12z"/><path fill="#ff5d52" d="M12 40h72v5H12z"/><rect x="14.00" y="49" width="17.89" height="33" fill="#38c6f4"/><g transform="translate(15.10 57.5) scale(.95)"><path fill="#ffd21f" d="M5 0h2v1h-2zM8 0h2v1h-2zM6 1h3v1h-3zM4 2h7v1h-7zM4 3h9v1h-9zM3 4h10v1h-10zM2 5h12v1h-12zM1 7h3v1h-3zM9 7h1v1h-1zM1 8h3v1h-3zM9 8h1v1h-1zM1 9h4v1h-4zM8 9h2v1h-2zM2 10h7v1h-7zM2 11h8v1h-8zM3 12h10v1h-10zM3 13h9v1h-9zM2 14h11v1h-11zM1 15h13v1h-13z"/><path fill="#ffec8a" d="M2 3h2v1h-2zM1 4h2v1h-2zM1 5h1v1h-1z"/><path fill="#17181c" d="M0 6h15v1h-15zM4 7h1v1h-1zM7 7h2v1h-2zM10 7h1v1h-1zM13 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h2v1h-2zM5 9h3v1h-3z"/><path fill="#ffffff" d="M5 7h1v1h-1zM11 7h1v1h-1z"/><path fill="#5a5f6e" d="M6 7h1v1h-1zM12 7h1v1h-1zM5 8h1v1h-1zM11 8h1v1h-1z"/><path fill="#ff9c4a" d="M10 9h2v1h-2z"/><path fill="#ff7a1a" d="M12 9h3v1h-3zM9 10h7v1h-7z"/><path fill="#f0a800" d="M1 10h1v1h-1zM1 11h1v1h-1zM1 12h2v1h-2zM2 13h1v1h-1zM1 14h1v1h-1zM0 15h1v1h-1z"/><path fill="#d95a0c" d="M10 11h5v1h-5z"/></g><rect x="32.89" y="49" width="17.89" height="33" fill="#38c6f4"/><g transform="translate(33.99 57.5) scale(.95)"><path fill="#ffd21f" d="M5 0h2v1h-2zM8 0h2v1h-2zM6 1h3v1h-3zM4 2h7v1h-7zM4 3h9v1h-9zM3 4h10v1h-10zM2 5h12v1h-12zM1 7h3v1h-3zM9 7h1v1h-1zM1 8h3v1h-3zM9 8h1v1h-1zM1 9h4v1h-4zM8 9h2v1h-2zM2 10h7v1h-7zM2 11h8v1h-8zM3 12h10v1h-10zM3 13h9v1h-9zM2 14h11v1h-11zM1 15h13v1h-13z"/><path fill="#ffec8a" d="M2 3h2v1h-2zM1 4h2v1h-2zM1 5h1v1h-1z"/><path fill="#17181c" d="M0 6h15v1h-15zM4 7h1v1h-1zM7 7h2v1h-2zM10 7h1v1h-1zM13 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h2v1h-2zM5 9h3v1h-3z"/><path fill="#ffffff" d="M5 7h1v1h-1zM11 7h1v1h-1z"/><path fill="#5a5f6e" d="M6 7h1v1h-1zM12 7h1v1h-1zM5 8h1v1h-1zM11 8h1v1h-1z"/><path fill="#ff9c4a" d="M10 9h2v1h-2z"/><path fill="#ff7a1a" d="M12 9h3v1h-3zM9 10h7v1h-7z"/><path fill="#f0a800" d="M1 10h1v1h-1zM1 11h1v1h-1zM1 12h2v1h-2zM2 13h1v1h-1zM1 14h1v1h-1zM0 15h1v1h-1z"/><path fill="#d95a0c" d="M10 11h5v1h-5z"/></g><rect x="51.78" y="49" width="17.89" height="33" fill="#38c6f4"/><g transform="translate(52.88 57.5) scale(.95)"><path fill="#ffd21f" d="M5 0h2v1h-2zM8 0h2v1h-2zM6 1h3v1h-3zM4 2h7v1h-7zM4 3h9v1h-9zM3 4h10v1h-10zM2 5h12v1h-12zM1 7h3v1h-3zM9 7h1v1h-1zM1 8h3v1h-3zM9 8h1v1h-1zM1 9h4v1h-4zM8 9h2v1h-2zM2 10h7v1h-7zM2 11h8v1h-8zM3 12h10v1h-10zM3 13h9v1h-9zM2 14h11v1h-11zM1 15h13v1h-13z"/><path fill="#ffec8a" d="M2 3h2v1h-2zM1 4h2v1h-2zM1 5h1v1h-1z"/><path fill="#17181c" d="M0 6h15v1h-15zM4 7h1v1h-1zM7 7h2v1h-2zM10 7h1v1h-1zM13 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h2v1h-2zM5 9h3v1h-3z"/><path fill="#ffffff" d="M5 7h1v1h-1zM11 7h1v1h-1z"/><path fill="#5a5f6e" d="M6 7h1v1h-1zM12 7h1v1h-1zM5 8h1v1h-1zM11 8h1v1h-1z"/><path fill="#ff9c4a" d="M10 9h2v1h-2z"/><path fill="#ff7a1a" d="M12 9h3v1h-3zM9 10h7v1h-7z"/><path fill="#f0a800" d="M1 10h1v1h-1zM1 11h1v1h-1zM1 12h2v1h-2zM2 13h1v1h-1zM1 14h1v1h-1zM0 15h1v1h-1z"/><path fill="#d95a0c" d="M10 11h5v1h-5z"/></g><path fill="#9fb0c4" d="M14 87h40v2H14z"/></svg></div>
+<dl>
+<div><dt>Um arquivo só</dt><dd>A pessoa baixa o .exe e abre. O Duck não precisa de Java, Python nem nada instalado antes.</dd></div>
+<div><dt>Atualiza por cima</dt><dd>A versão nova entra no lugar da antiga, sem precisar desinstalar.</dd></div>
+<div><dt>Desinstala limpo</dt><dd>Não sobra nada na pasta do app. Os dados da pessoa só são apagados se ela marcar.</dd></div>
+<div><dt>Pergunta antes</dt><dd>Criar atalho e abrir junto com o Windows ficam por conta de quem instala.</dd></div>
+</dl>
+</div></section>
+</main>
+<footer id="piso"><svg class="onda" aria-hidden="true" shape-rendering="crispEdges"><defs><pattern id="o2" width="72" height="36" patternUnits="userSpaceOnUse"><path fill="#08487a" d="M0 24h12v12h-12zM36 24h12v12h-12zM48 12h24v24h-24z"/></pattern></defs><rect width="100%" height="36" fill="url(#o2)"/></svg><div class="wrap"><svg id="mosaico" viewBox="2.5 2.5 44 13" role="img" aria-label="duck escrito em azulejos no fundo da piscina"><defs><pattern id="az" width="1" height="1" patternUnits="userSpaceOnUse"><path fill="#0b568f" d="M.06 .06h.88v.88h-.88z"/></pattern></defs><rect width="49" height="18" fill="url(#az)"/><path fill="#ffd21f" d="M9.06 3.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M10.06 3.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M11.06 3.06h.88v.88h-.88z"/><path fill="#ffe066" d="M36.06 3.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M37.06 3.06h.88v.88h-.88z"/><path fill="#ffe066" d="M38.06 3.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M9.06 4.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M10.06 4.06h.88v.88h-.88z"/><path fill="#ffe066" d="M11.06 4.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M36.06 4.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M37.06 4.06h.88v.88h-.88z"/><path fill="#ffe066" d="M38.06 4.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M9.06 5.06h.88v.88h-.88z"/><path fill="#ffe066" d="M10.06 5.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M11.06 5.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M36.06 5.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M37.06 5.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M38.06 5.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M4.06 6.06h.88v.88h-.88z"/><path fill="#ffe066" d="M5.06 6.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M6.06 6.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M7.06 6.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M8.06 6.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M9.06 6.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M10.06 6.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M11.06 6.06h.88v.88h-.88z"/><path fill="#ffe066" d="M14.06 6.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M15.06 6.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M16.06 6.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M20.06 6.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M21.06 6.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M22.06 6.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M26.06 6.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M27.06 6.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M28.06 6.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M29.06 6.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M30.06 6.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M31.06 6.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M32.06 6.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M36.06 6.06h.88v.88h-.88z"/><path fill="#ffe066" d="M37.06 6.06h.88v.88h-.88z"/><path fill="#ffe066" d="M38.06 6.06h.88v.88h-.88z"/><path fill="#ffe066" d="M42.06 6.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M43.06 6.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M44.06 6.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M3.06 7.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M4.06 7.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M5.06 7.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M6.06 7.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M7.06 7.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M8.06 7.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M9.06 7.06h.88v.88h-.88z"/><path fill="#ffe066" d="M10.06 7.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M11.06 7.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M14.06 7.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M15.06 7.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M16.06 7.06h.88v.88h-.88z"/><path fill="#ffe066" d="M20.06 7.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M21.06 7.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M22.06 7.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M25.06 7.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M26.06 7.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M27.06 7.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M28.06 7.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M29.06 7.06h.88v.88h-.88z"/><path fill="#ffe066" d="M30.06 7.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M31.06 7.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M32.06 7.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M33.06 7.06h.88v.88h-.88z"/><path fill="#ffe066" d="M36.06 7.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M37.06 7.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M38.06 7.06h.88v.88h-.88z"/><path fill="#ffe066" d="M41.06 7.06h.88v.88h-.88z"/><path fill="#ffe066" d="M42.06 7.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M43.06 7.06h.88v.88h-.88z"/><path fill="#ffe066" d="M3.06 8.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M4.06 8.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M5.06 8.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M9.06 8.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M10.06 8.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M11.06 8.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M14.06 8.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M15.06 8.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M16.06 8.06h.88v.88h-.88z"/><path fill="#ffe066" d="M20.06 8.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M21.06 8.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M22.06 8.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M25.06 8.06h.88v.88h-.88z"/><path fill="#ffe066" d="M26.06 8.06h.88v.88h-.88z"/><path fill="#ffe066" d="M27.06 8.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M31.06 8.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M32.06 8.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M33.06 8.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M36.06 8.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M37.06 8.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M38.06 8.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M40.06 8.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M41.06 8.06h.88v.88h-.88z"/><path fill="#ffe066" d="M42.06 8.06h.88v.88h-.88z"/><path fill="#ffe066" d="M3.06 9.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M4.06 9.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M5.06 9.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M9.06 9.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M10.06 9.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M11.06 9.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M14.06 9.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M15.06 9.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M16.06 9.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M20.06 9.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M21.06 9.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M22.06 9.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M25.06 9.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M26.06 9.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M27.06 9.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M36.06 9.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M37.06 9.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M38.06 9.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M39.06 9.06h.88v.88h-.88z"/><path fill="#ffe066" d="M40.06 9.06h.88v.88h-.88z"/><path fill="#ffe066" d="M41.06 9.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M3.06 10.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M4.06 10.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M5.06 10.06h.88v.88h-.88z"/><path fill="#ffe066" d="M9.06 10.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M10.06 10.06h.88v.88h-.88z"/><path fill="#ffe066" d="M11.06 10.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M14.06 10.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M15.06 10.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M16.06 10.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M20.06 10.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M21.06 10.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M22.06 10.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M25.06 10.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M26.06 10.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M27.06 10.06h.88v.88h-.88z"/><path fill="#ffe066" d="M36.06 10.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M37.06 10.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M38.06 10.06h.88v.88h-.88z"/><path fill="#ffe066" d="M39.06 10.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M40.06 10.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M3.06 11.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M4.06 11.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M5.06 11.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M9.06 11.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M10.06 11.06h.88v.88h-.88z"/><path fill="#ffe066" d="M11.06 11.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M14.06 11.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M15.06 11.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M16.06 11.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M20.06 11.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M21.06 11.06h.88v.88h-.88z"/><path fill="#ffe066" d="M22.06 11.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M25.06 11.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M26.06 11.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M27.06 11.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M36.06 11.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M37.06 11.06h.88v.88h-.88z"/><path fill="#ffe066" d="M38.06 11.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M39.06 11.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M40.06 11.06h.88v.88h-.88z"/><path fill="#ffe066" d="M41.06 11.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M3.06 12.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M4.06 12.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M5.06 12.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M6.06 12.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M7.06 12.06h.88v.88h-.88z"/><path fill="#ffe066" d="M8.06 12.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M9.06 12.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M10.06 12.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M11.06 12.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M14.06 12.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M15.06 12.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M16.06 12.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M17.06 12.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M18.06 12.06h.88v.88h-.88z"/><path fill="#ffe066" d="M19.06 12.06h.88v.88h-.88z"/><path fill="#ffe066" d="M20.06 12.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M21.06 12.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M22.06 12.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M25.06 12.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M26.06 12.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M27.06 12.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M31.06 12.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M32.06 12.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M33.06 12.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M36.06 12.06h.88v.88h-.88z"/><path fill="#ffe066" d="M37.06 12.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M38.06 12.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M40.06 12.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M41.06 12.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M42.06 12.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M3.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M4.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M5.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M6.06 13.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M7.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M8.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M9.06 13.06h.88v.88h-.88z"/><path fill="#ffe066" d="M10.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M11.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M14.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M15.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M16.06 13.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M17.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M18.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M19.06 13.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M20.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M21.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M22.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M25.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M26.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M27.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M28.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M29.06 13.06h.88v.88h-.88z"/><path fill="#ffe066" d="M30.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M31.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M32.06 13.06h.88v.88h-.88z"/><path fill="#ffe066" d="M33.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M36.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M37.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M38.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M41.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M42.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M43.06 13.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M4.06 14.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M5.06 14.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M6.06 14.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M7.06 14.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M8.06 14.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M9.06 14.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M10.06 14.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M11.06 14.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M15.06 14.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M16.06 14.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M17.06 14.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M18.06 14.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M19.06 14.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M20.06 14.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M21.06 14.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M22.06 14.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M26.06 14.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M27.06 14.06h.88v.88h-.88z"/><path fill="#ffe066" d="M28.06 14.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M29.06 14.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M30.06 14.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M31.06 14.06h.88v.88h-.88z"/><path fill="#f7c40f" d="M32.06 14.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M36.06 14.06h.88v.88h-.88z"/><path fill="#ffe066" d="M37.06 14.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M38.06 14.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M42.06 14.06h.88v.88h-.88z"/><path fill="#ffd21f" d="M43.06 14.06h.88v.88h-.88z"/><path fill="#ffe066" d="M44.06 14.06h.88v.88h-.88z"/></svg>
+<div class="acao"><p>Seu app pronto para mandar para quem quiser.</p><div class="acao" data-baixar></div></div>
+</div></footer>
+<script>
+const CORES={"y":"#ffd21f","l":"#ffec8a","s":"#f0a800","k":"#17181c","w":"#ffffff","x":"#5a5f6e","o":"#ff7a1a","p":"#ff9c4a","t":"#d95a0c","agua":"#38c6f4","espuma":"#7fddfa","fundo":"#21aede","ceu":"#e2f5fd"},NADANDO=[".......yyyyyy......","......lyyyyyyy.....","......lyyyyyyy.....","......kkkkkkkkk....","......yyykwxkkk....","......yyykxkkkooo..","......yyyykkkooooo.","y.....yyyyyyytttt..","yy....syyyyyy......","yyyyyyyyyyyyyy.....","yyyssssssyyyyyy....","yyyysssssyyyyyy....","yyyyysssyyyyyyy....",".syyyyyyyyyyyys....","..ssyyyyyyyyss.....",".....ssssssss......"];
+// Sem endereço, os botões viram "chega em breve".
+const BAIXAR = { url: 'Duck-Setup.exe', tamanho: '1,2 MB' };
+const $ = q => document.querySelector(q), parado = matchMedia('(prefers-reduced-motion: reduce)');
+const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
+document.querySelectorAll('[data-baixar]').forEach((el, i) => {
+  el.innerHTML = BAIXAR.url
+    ? `<a class="btn" href="${BAIXAR.url}" download>Baixar para Windows</a>${i ? '' : '<a class="leve" href="#amostra">Testar aqui no site</a>'}<small>Versão de teste, ${BAIXAR.tamanho}. O Windows vai avisar que não conhece quem fez, porque o arquivo ainda não é assinado.</small>`
+    : (i ? '' : '<a class="btn" href="#amostra">Testar aqui no site</a>') + '<small>O download para Windows chega em breve.</small>';
+});
+
+// ---------- a piscina ----------
+(() => {
+  const cv = $('#piscina'), g = cv.getContext('2d'), topo = $('#topo');
+  let W, H, P, Y, ceu = 0; // P = tamanho do pixel, Y = linha da água
+  const arte = (linhas, cor) => { // desenha uma vez e reaproveita
+    const c = document.createElement('canvas'); c.width = Math.max(...linhas.map(l => l.length)); c.height = linhas.length;
+    const x = c.getContext('2d'); linhas.forEach((l, j) => [...l].forEach((k, i) => { if (cor[k]) { x.fillStyle = cor[k]; x.fillRect(i, j, 1, 1) } })); return c;
+  };
+  const extra = { ...CORES, n: '#fff', m: '#d9f0fa', c: '#ffe27a' };
+  const pato = arte(NADANDO, extra);
+  const nuvem = arte(['.....nnnn........', '...nnnnnnn.nnn...', '..nnnnnnnnnnnnnn.', 'nnnnnnnnnnnnnnnnn', '.mmmmmmmmmmmmmm..'], extra);
+  const sol = arte(['....yyyyy....', '..yyyyyyyyy..', '.ycccyyyyyyy.', '.yccyyyyyyyy.', 'yyyyyyyyyyyyy', 'yyyyyyyyyyyyy', 'yyyyyyyyyyyyy', 'yyyyyyyyyyyyy', 'yyyyyyyyyyyyy', '.yyyyyyyyyyy.', '.yyyyyyyyyyy.', '..yyyyyyyyy..', '....yyyyy....'], extra);
+  // o pato só vai e volta, sem pressa
+  const D = { x: 0, v: 0, lado: 1, meta: 1 };
+  let t = 0, ant = 0, pronto = false, visivel = true;
+
+  function medir() {
+    const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), Wa = W;
+    W = r.width; H = r.height; P = W < 640 ? 7 : W < 1100 || H < 840 ? 10 : 13; Y = H - 13 * P; ceu = $('h1').offsetTop + $('h1').offsetHeight;
+    cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); g.imageSmoothingEnabled = false;
+    if (!pronto) { D.x = W * .42; pronto = true }
+    else D.x *= W / Wa;
+    if (parado.matches) pinta();
+  }
+  const onda = (cor, crista, y, desl) => {
+    const n = [1, 0, 0, 1, 2, 2], p = ((desl % 6) + 6) % 6;
+    for (let i = -6; i * P < W; i++) {
+      const h = n[((i % 6) + 6) % 6], x = Math.round((i + p) * P), w = Math.round((i + 1 + p) * P) - x, a = y - h * P;
+      if (crista) { g.fillStyle = crista; g.fillRect(x, a, w, P) }
+      g.fillStyle = cor; g.fillRect(x, a + (crista ? P : 0), w, H - a);
+    }
+  };
+
+  function passo(dt) {
+    t += dt;
+    const meio = 9.5 * P;
+    if (D.x > W - meio * 1.1) D.meta = -1; else if (D.x < meio * 1.1) D.meta = 1;
+    D.v += (D.meta * 7 * P - D.v) * lim(dt * 2.2); D.x = lim(D.x + D.v * dt, meio, W - meio);
+    if (Math.abs(D.v) > P) D.lado = Math.sign(D.v);
+  }
+  const poe = (i, x, y) => g.drawImage(i, x, y, i.width * P, i.height * P);
+  function pinta() {
+    g.fillStyle = '#e2f5fd'; g.fillRect(0, 0, W, H);
+    if (W < 1000) poe(sol, W - 9.5 * P, -3 * P);
+    else { // ao lado do texto, nunca atrás do título
+      const alto = Math.min(ceu + P, Y - 30 * P);
+      poe(sol, W - 20 * P, alto); poe(nuvem, W - 31 * P + Math.sin(t * .12) * 5 * P, alto + 8 * P); poe(nuvem, W - 11 * P + Math.sin(t * .09 + 2) * 4 * P, alto + 2 * P);
+    }
+    onda('#38c6f4', '#7fddfa', Y, t * 1.5);
+    const dy = Y - 11.6 * P + Math.sin(t * 2.6) * .5 * P;
+    g.save(); g.translate(D.x, dy); g.scale(D.lado, 1); g.drawImage(pato, -9 * P, 0, 19 * P, 16 * P); g.restore();
+    onda('#21aede', '', Y + 4 * P, -t * 1.5);
+  }
+  function volta(ms) { if (!visivel || parado.matches) { ant = 0; return } const dt = ant ? Math.min(.05, (ms - ant) / 1000) : 0; ant = ms; passo(dt); pinta(); requestAnimationFrame(volta) }
+  const roda = () => { ant = 0; requestAnimationFrame(volta) };
+  addEventListener('resize', medir); medir();
+  document.fonts?.ready.then(medir);
+  new IntersectionObserver(([e]) => { const v = e.isIntersecting; if (v && !visivel) { visivel = true; roda() } visivel = v }).observe(topo);
+  parado.addEventListener('change', () => { parado.matches ? pinta() : roda() });
+  roda();
+})();
+
+// ---------- a amostra do instalador ----------
+(() => {
+  const TEMAS = {
+    Uva: { bg: '#5130c4', deep: '#1d1259', btn: '#ffcf3d', ink: '#1d0f52' },
+    Mato: { bg: '#0a7d49', deep: '#06452b', btn: '#ffcb2e', ink: '#04210e' },
+    Mar: { bg: '#0c4fae', deep: '#072f6b', btn: '#ffd23d', ink: '#04264f' },
+    Sol: { bg: '#c93f1c', deep: '#7c200a', btn: '#fff0c9', ink: '#5a1604' },
+  };
+  const jan = $('#janela'), filme = $('#filme'), ir = $('#ir'), nome = $('#nome'), frase = $('#frase'), aviso = $('#aviso');
+  $('#cores').innerHTML = Object.entries(TEMAS).map(([k, c], i) => `<label title="${k}"><input type="radio" name="c" value="${k}" aria-label="${k}"${i ? '' : ' checked'}><i style="background:linear-gradient(90deg,${c.bg} 68%,${c.btn} 68%)"></i></label>`).join('');
+  let vis = false, seu = '', ini = 0;
+  const app = () => $('#cn').value.trim() || 'Seu app';
+
+  // o vídeo só carrega quando a amostra aparece, e para quando ela sai da tela
+  const toca = () => { if (vis && filme.src && !parado.matches) filme.play().catch(() => {}); else filme.pause() };
+  function passa(url, capa) { jan.classList.toggle('sem', !url); filme.poster = capa || ''; if (url) { filme.src = url; filme.load() } else { filme.removeAttribute('src'); filme.load() } toca(); titulo() }
+  const solta = () => { if (seu) URL.revokeObjectURL(seu); seu = ''; $('#arq').value = ''; $('.meu').classList.remove('on') };
+  document.querySelectorAll('[name=v]').forEach(r => r.onchange = () => { solta(); aviso.textContent = ''; passa(r.value && r.value + '.mp4', r.value && r.value + '.jpg'); recomeca() });
+  $('#arq').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    if (f.size > 20e6) { e.target.value = ''; aviso.textContent = 'O Duck aceita vídeos de até 20 MB. Escolha um menor.'; return }
+    if (seu) URL.revokeObjectURL(seu); seu = URL.createObjectURL(f);
+    document.querySelectorAll('[name=v]').forEach(r => r.checked = false); $('.meu').classList.add('on');
+    aviso.textContent = 'Seu vídeo toca só aqui. Ele não é enviado para lugar nenhum.'; passa(seu); recomeca();
+  };
+  filme.onerror = () => { if (!seu) return; solta(); $('[name=v][value=""]').checked = true; passa(''); aviso.textContent = 'Este vídeo não abriu no navegador. Tente um arquivo .mp4.' };
+
+  function titulo() {
+    const W = jan.clientWidth, pe = W <= 560, larg = pe ? W - 48 : W * .43;
+    nome.style.fontSize = '100px'; nome.style.width = 'max-content'; const k = nome.offsetWidth || 1; nome.style.fontSize = Math.min(100 * larg / k, pe ? 52 : W * .096) + 'px'; nome.style.width = '';
+  }
+  const rotulo = s => { ir.querySelector('span').textContent = s; ir.querySelector('em').textContent = s }, enche = p => { ir.querySelector('b').style.width = p + '%'; ir.style.setProperty('--p', p + '%') };
+  const curva = [[0, 0], [.12, .09], [.3, .34], [.38, .37], [.62, .71], [.72, .76], [.9, .96], [1, 1]];
+  const escreve = s => { if (frase.textContent !== s) frase.textContent = s };
+  function estado(e) {
+    jan.dataset.e = e;
+    if (e === 'oi') { enche(100); rotulo('Instalar'); nome.textContent = app(); escreve($('#cf').value) }
+    if (e === 'indo') { ini = performance.now(); requestAnimationFrame(anda) }
+    if (e === 'pronto') { enche(100); rotulo('Ver de novo'); nome.textContent = 'Pronto!'; escreve(app() + ' já está no menu Iniciar.') }
+    titulo();
+  }
+  const recomeca = () => { if (jan.dataset.e === 'pronto') estado('oi') };
+  function anda() {
+    if (jan.dataset.e !== 'indo') return;
+    const u = lim((performance.now() - ini) / 2900); if (u >= 1) return estado('pronto');
+    let k = 1; while (u > curva[k][0]) k++;
+    const [a, b] = curva[k - 1], [c, d] = curva[k], v = (u - a) / (c - a), p = mix(b, d, v * v * (3 - 2 * v)); enche(p * 100); rotulo(Math.round(p * 100) + '%');
+    escreve(u < .72 ? 'Copiando os arquivos' : u < .93 ? 'Criando os atalhos' : 'Quase lá'); requestAnimationFrame(anda);
+  }
+  ir.onclick = () => { const e = jan.dataset.e; if (e !== 'indo') estado(e === 'pronto' ? 'oi' : parado.matches ? 'pronto' : 'indo') };
+  for (const c of ['#cn', '#cf']) $(c).oninput = () => estado('oi');
+  $('#cores').onchange = e => { const c = TEMAS[e.target.value]; for (const k in c) jan.style.setProperty('--' + k, c[k]) };
+  for (const [k, v] of Object.entries(TEMAS.Uva)) jan.style.setProperty('--' + k, v);
+  new ResizeObserver(titulo).observe(jan); document.fonts?.ready.then(titulo);
+  parado.addEventListener('change', toca);
+  new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis && !filme.src && !jan.classList.contains('sem')) filme.src = 'espaco.mp4'; toca() }, { threshold: .2 }).observe(jan);
+})();
+
+</script>
+</body>
+</html>
