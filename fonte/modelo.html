@@ -62,14 +62,18 @@ input[type=text]{width:100%;height:50px;padding:0 15px;border:0;border-radius:4p
 #filme{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .veu{position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 40%,transparent 62%)}
 .sem #filme,.sem .veu{display:none}
-#logo{display:none;position:absolute;right:11cqw;top:50%;width:26cqw;height:auto;margin-top:-15cqw;border-radius:5.4cqw;transform:rotate(6deg);animation:boia 5s ease-in-out infinite}
-.sombra{display:none;position:absolute;right:13cqw;top:calc(50% + 14.5cqw);width:22cqw;height:1.8cqw;border-radius:9cqw;background:var(--deep);opacity:.6}
-.sem #logo,.sem .sombra{display:block}
-@keyframes boia{50%{transform:translateY(-1.6cqw) rotate(4deg)}}
+/* sem video: a logo espia de baixo, sobe com a instalacao e no fim a cor de tras toma a janela */
+#logo,.arco{display:none;position:absolute;left:72cqw}
+.sem #logo,.sem .arco{display:block}
+#logo{bottom:-16cqw;width:45cqw;height:auto;margin-left:-22.5cqw;border-radius:10cqw;transform:translateY(calc(var(--s,0)*-10cqw)) rotate(calc(-7deg + var(--s,0)*4deg));transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.arco{bottom:-36cqw;width:72cqw;height:72cqw;margin-left:-36cqw;border-radius:50%;background:color-mix(in srgb,var(--bg) 82%,var(--deep));transform:scale(calc(1 + var(--s,0)*.12));transition:transform .9s cubic-bezier(.2,.8,.3,1),background .5s}
+.arco+.arco{bottom:-27cqw;width:54cqw;height:54cqw;margin-left:-27cqw;background:color-mix(in srgb,var(--bg) 62%,var(--deep))}
+.sem[data-e=pronto] .arco{transform:scale(7)}
 .ctl{position:absolute;top:2.4cqw;right:2.6cqw;display:flex;gap:2.4cqw}
 .ctl svg{width:1.8cqw;height:1.8cqw;min-width:12px;min-height:12px;stroke:#fff8e6;stroke-width:2.4;fill:none;stroke-linecap:round}
 .txt{position:absolute;left:6cqw;top:0;bottom:0;width:43cqw;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 .ctl{padding:1.1cqw 1.5cqw;margin:-1.1cqw -1.5cqw;border-radius:99px;background:#120c3a73}
+.sem .txt{top:7cqw;bottom:5cqw;width:56cqw;justify-content:flex-start}.sem #ir{margin-top:auto;flex:none}
 #nome{font-weight:800;letter-spacing:-.04em;line-height:1.08;white-space:nowrap}
 #frase{font-size:max(15px,2.15cqw);line-height:1.35;margin:1.3cqw 0 3cqw;overflow-wrap:anywhere;min-height:2.7em}
 #ir{position:relative;width:19cqw;min-width:138px;height:max(50px,6.6cqw);border:0;border-radius:1.4cqw;overflow:hidden;background:var(--deep);color:var(--ink);font:750 max(17px,2.3cqw) Onest,sans-serif;cursor:pointer;transition:width .45s cubic-bezier(.3,1.35,.5,1),background .5s}
@@ -87,7 +91,9 @@ input[type=text]{width:100%;height:50px;padding:0 15px;border:0;border-radius:4p
 @container (max-width:560px){
 #janela{aspect-ratio:10/13.6}
 #filme{height:54%}.veu{inset:0 0 45.9%;background:linear-gradient(0deg,var(--bg),transparent 30%)}
-.txt{left:24px;right:24px;width:auto;top:55%;justify-content:flex-start}#logo{width:42cqw;right:29cqw;top:27%;margin-top:-21cqw;border-radius:9cqw}.sombra{width:34cqw;right:33cqw;top:calc(27% + 26cqw);height:8px}
+.txt{left:24px;right:24px;width:auto;top:55%;justify-content:flex-start}
+.sem .txt{top:44px;bottom:24px;width:auto}.sem #ir{margin-top:0}.sem .ctl{top:12px}
+#logo{left:50cqw;bottom:-24cqw;width:64cqw;margin-left:-32cqw;border-radius:14cqw}.arco{left:50cqw}
 #ir{border-radius:8px}#frase{min-height:0;margin:4px 0 16px}.marca{margin-top:14px}
 .ctl{top:16px;right:16px;gap:16px}
 #janela[data-e=indo] #ir{width:100%}#janela[data-e=pronto] #ir{width:170px}
@@ -144,7 +150,7 @@ dd{margin:5px 0 0;max-width:31em;color:#e2f5fd}
 </div>
 <div class="caixa">
 <div id="janela" data-e="oi">
-<video id="filme" muted loop playsinline preload="none" poster="espaco.jpg" aria-hidden="true" tabindex="-1"></video><div class="veu"></div><div class="sombra"></div><img id="logo" src="logo.jpg" alt="" width="420" height="420" loading="lazy">
+<video id="filme" muted loop playsinline preload="none" poster="espaco.jpg" aria-hidden="true" tabindex="-1"></video><div class="veu"></div><div class="arco"></div><div class="arco"></div><img id="logo" src="logo.jpg" alt="" width="420" height="420" loading="lazy">
 <div class="ctl" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 10h14"/></svg><svg viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16"/></svg></div>
 <div class="txt"><div id="nome">Seu app</div><div id="frase" aria-live="polite">Pronto para decolar.</div>
 <button id="ir" type="button"><b></b><span>Instalar</span><em aria-hidden="true">Instalar</em></button>

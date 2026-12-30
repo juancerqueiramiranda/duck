@@ -98,14 +98,15 @@ document.querySelectorAll('[data-baixar]').forEach((el, i) => {
   filme.onerror = () => { if (!seu) return; solta(); $('[name=v][value=""]').checked = true; passa(''); aviso.textContent = 'Este vídeo não abriu no navegador. Tente um arquivo .mp4.' };
 
   function titulo() {
-    const W = jan.clientWidth, pe = W <= 560, larg = pe ? W - 48 : W * .43;
-    nome.style.fontSize = '100px'; nome.style.width = 'max-content'; const k = nome.offsetWidth || 1; nome.style.fontSize = Math.min(100 * larg / k, pe ? 52 : W * .096) + 'px'; nome.style.width = '';
+    const W = jan.clientWidth, pe = W <= 560, sem = jan.classList.contains('sem'), larg = pe ? W - 48 : W * (sem ? .54 : .43);
+    nome.style.fontSize = '100px'; nome.style.width = 'max-content'; const k = nome.offsetWidth || 1; nome.style.fontSize = Math.min(100 * larg / k, pe ? 52 : W * (sem ? .13 : .096)) + 'px'; nome.style.width = '';
   }
   const rotulo = s => { ir.querySelector('span').textContent = s; ir.querySelector('em').textContent = s }, enche = p => { ir.querySelector('b').style.width = p + '%'; ir.style.setProperty('--p', p + '%') };
   const curva = [[0, 0], [.12, .09], [.3, .34], [.38, .37], [.62, .71], [.72, .76], [.9, .96], [1, 1]];
   const escreve = s => { if (frase.textContent !== s) frase.textContent = s };
+  const sobe = s => jan.style.setProperty('--s', s); // quanto a logo já subiu
   function estado(e) {
-    jan.dataset.e = e;
+    jan.dataset.e = e; sobe(e === 'pronto' ? 1 : 0);
     if (e === 'oi') { enche(100); rotulo('Instalar'); nome.textContent = app(); escreve($('#cf').value) }
     if (e === 'indo') { ini = performance.now(); requestAnimationFrame(anda) }
     if (e === 'pronto') { enche(100); rotulo('Ver de novo'); nome.textContent = 'Pronto!'; escreve(app() + ' já está no menu Iniciar.') }
@@ -116,10 +117,11 @@ document.querySelectorAll('[data-baixar]').forEach((el, i) => {
     if (jan.dataset.e !== 'indo') return;
     const u = lim((performance.now() - ini) / 2900); if (u >= 1) return estado('pronto');
     let k = 1; while (u > curva[k][0]) k++;
-    const [a, b] = curva[k - 1], [c, d] = curva[k], v = (u - a) / (c - a), p = mix(b, d, v * v * (3 - 2 * v)); enche(p * 100); rotulo(Math.round(p * 100) + '%');
+    const [a, b] = curva[k - 1], [c, d] = curva[k], v = (u - a) / (c - a), p = mix(b, d, v * v * (3 - 2 * v)); enche(p * 100); sobe(p); rotulo(Math.round(p * 100) + '%');
     escreve(u < .72 ? 'Copiando os arquivos' : u < .93 ? 'Criando os atalhos' : 'Quase lá'); requestAnimationFrame(anda);
   }
   ir.onclick = () => { const e = jan.dataset.e; if (e !== 'indo') estado(e === 'pronto' ? 'oi' : parado.matches ? 'pronto' : 'indo') };
+  for (const [ev, s] of [['pointerenter', .22], ['pointerleave', 0]]) ir.addEventListener(ev, () => { if (jan.dataset.e === 'oi') sobe(s) });
   for (const c of ['#cn', '#cf']) $(c).oninput = () => estado('oi');
   $('#cores').onchange = e => { const c = TEMAS[e.target.value]; for (const k in c) jan.style.setProperty('--' + k, c[k]) };
   for (const [k, v] of Object.entries(TEMAS.Uva)) jan.style.setProperty('--' + k, v);
