@@ -1,0 +1,25 @@
+{
+  "name": "Duck",
+  "version": "0.3.0",
+  "publisher": "Juan Pablo Cerqueira Miranda",
+  "tagline": "Instaladores com a cara do seu app.",
+  "files": "app",
+  "exe": "duck.exe",
+  "icon": "icone.ico",
+  "logo": "logo-solta.png",
+  "colors": {
+    "background": "#38c6f4",
+    "deep": "#1ea5d6",
+    "button": "#17181c",
+    "ink": "#ffffff",
+    "text": "#17181c"
+  },
+  "options": {
+    "desktop": true
+  },
+  "uninstall": {
+    "data": [
+      "{roaming}/Duck"
+    ]
+  }
+}
