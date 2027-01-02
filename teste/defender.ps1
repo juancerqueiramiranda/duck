@@ -54,7 +54,7 @@ Invoke-WebRequest "https://raw.githubusercontent.com/juancerqueiramiranda/duck/7
 function Gera($duck, $nome) {
   # Um arquivo que o Defender nunca viu, como no dia em que uma versão nova sai.
   $dir = "C:\gera-$nome"; New-Item -ItemType Directory -Force "$dir\app" | Out-Null
-  Copy-Item $duck "$dir\app\duck.exe"; Copy-Item "$PSScriptRoot\duck.ico", "$PSScriptRoot\logo-solta.png" $dir
+  Copy-Item $duck "$dir\app\duck.exe"; Copy-Item "$PSScriptRoot\logo-solta.png" $dir; Copy-Item "$PSScriptRoot\duck.ico" "$dir\icone.ico"
   $json = Get-Content "$PSScriptRoot\duck-app.json" -Raw | ConvertFrom-Json; $json.version = "0.9.$(Get-Random -Maximum 60000)"
   [IO.File]::WriteAllText("$dir\duck.json", ($json | ConvertTo-Json -Depth 6))
   [void](Run $duck "gerar $dir\duck.json -o $work\$nome.exe")
