@@ -1,0 +1,33 @@
+{
+ "name": "Teste",
+ "version": "1.0.0",
+ "publisher": "Juan Pablo Cerqueira Miranda",
+ "tagline": "Seus commits morando no topo da tela.",
+ "app_id": null,
+ "dir": null,
+ "exe": "commitly.exe",
+ "files": "commitly.exe",
+ "icon": "icone.ico",
+ "logo": "logo.png",
+ "fonts": {},
+ "colors": {
+  "background": "#0a7d49",
+  "button": "#ffcb2e",
+  "deep": "#075c36",
+  "ink": "#04210e",
+  "text": "#fff4d8"
+ },
+ "options": {
+  "autostart": null,
+  "desktop": true
+ },
+ "requires": [
+  "webview2"
+ ],
+ "uninstall": {
+  "credentials": [
+   "github.Commitly"
+  ],
+  "data": []
+ }
+}

@@ -1,0 +1,19 @@
+# Teste temporário: passa os instaladores pelo Microsoft Defender e mede o tempo em um Windows de verdade.
+name: Antivírus
+on:
+  push:
+    branches: [teste-antivirus]
+permissions:
+  contents: read
+jobs:
+  defender:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-2022]
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - shell: pwsh
+        run: ./teste/defender.ps1
