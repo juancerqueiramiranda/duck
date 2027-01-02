@@ -1,12 +1,21 @@
 $ErrorActionPreference = "Continue"
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $work = "C:\amostra"; New-Item -ItemType Directory -Force $work | Out-Null
+# Direto, sem passar pela janela "Deseja abrir este arquivo?" que o Windows mostra no que veio da internet.
+function Run($file, $arguments, $seconds = 60) {
+  $info = [Diagnostics.ProcessStartInfo]::new($file, $arguments); $info.UseShellExecute = $false
+  $clock = [Diagnostics.Stopwatch]::StartNew()
+  try { $x = [Diagnostics.Process]::Start($info) } catch { "NÃO ABRIU: $($_.Exception.InnerException.Message)"; return }
+  if (-not $x.WaitForExit($seconds * 1000)) { $x.Kill(); "TRAVOU depois de $seconds s"; return }
+  "saída {0}, {1:n0} ms" -f $x.ExitCode, $clock.Elapsed.TotalMilliseconds
+}
 "== Defender"
 Get-Service WinDefend, wscsvc -ErrorAction SilentlyContinue | Format-Table Name, Status, StartType | Out-String
 Set-MpPreference -ExclusionPath @() -ErrorAction SilentlyContinue
 $p = Get-MpPreference; "exclusões: $($p.ExclusionPath -join ', ')"
 foreach ($e in $p.ExclusionPath) { Remove-MpPreference -ExclusionPath $e }
-Set-MpPreference -DisableRealtimeMonitoring $false -MAPSReporting Advanced -CloudBlockLevel High -CloudExtendedTimeout 50 -SubmitSamplesConsent SendSafeSamples -PUAProtection Enabled -DisableBlockAtFirstSeen $false
+"exclusões agora: $((Get-MpPreference).ExclusionPath -join ', ')"
+Set-MpPreference -DisableRealtimeMonitoring $false -MAPSReporting Advanced -CloudBlockLevel High -CloudExtendedTimeout 50 -SubmitSamplesConsent SendSafeSamples -PUAProtection Enabled -DisableBlockAtFirstSeen $false -DisableBehaviorMonitoring $false -DisableIOAVProtection $false -DisableScriptScanning $false
 $mp = (Get-ChildItem "C:\ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe" -ErrorAction SilentlyContinue | Sort-Object FullName | Select-Object -Last 1).FullName
 if (-not $mp) { $mp = "C:\Program Files\Windows Defender\MpCmdRun.exe" }
 & $mp -SignatureUpdate | Select-Object -Last 2
@@ -36,10 +45,8 @@ foreach ($f in Get-ChildItem $work) {
 "== Instalar com a proteção ligada"
 foreach ($f in Get-ChildItem $work) {
   $name = if ($f.Name -like "commitly*") { "Commitly" } else { "Duck" }
-  $t = Measure-Command { try { $x = Start-Process $f.FullName -ArgumentList "/S" -Wait -PassThru } catch { Write-Host "NÃO ABRIU: $_" } }
-  "{0}: saída {1}, {2:n0} ms" -f $f.Name, $x.ExitCode, $t.TotalMilliseconds
-  $t = Measure-Command { try { $x = Start-Process $f.FullName -ArgumentList "/S" -Wait -PassThru } catch { Write-Host "NÃO ABRIU: $_" } }
-  "{0}: de novo {1}, {2:n0} ms" -f $f.Name, $x.ExitCode, $t.TotalMilliseconds
+  "{0}: {1}" -f $f.Name, (Run $f.FullName "/S")
+  "{0}: de novo, {1}" -f $f.Name, (Run $f.FullName "/S")
   Get-ChildItem "$env:LOCALAPPDATA\$name" | ForEach-Object { "   {0} {1}" -f $_.Name, $_.Length }
   Copy-Item "$env:LOCALAPPDATA\$name\uninstall.exe" "$work\tira-$($f.Name)" -ErrorAction SilentlyContinue
   Start-Sleep 5
@@ -60,11 +67,10 @@ New-Item -ItemType Directory -Force C:\gerar | Out-Null
 Copy-Item "$env:LOCALAPPDATA\Commitly\commitly.exe" C:\gerar\
 Copy-Item "$PSScriptRoot\duck.json", "$PSScriptRoot\logo.png", "$PSScriptRoot\icone.ico" C:\gerar\
 1..3 | ForEach-Object {
-  $t = Measure-Command { $x = Start-Process $duck -ArgumentList "gerar C:\gerar\duck.json -o C:\gerar\Teste-Setup.exe" -Wait -PassThru }
-  "gerar: saída {0}, {1:n0} ms, {2} bytes" -f $x.ExitCode, $t.TotalMilliseconds, (Get-Item C:\gerar\Teste-Setup.exe -ErrorAction SilentlyContinue).Length
+  "gerar: {0}, {1} bytes" -f (Run $duck "gerar C:\gerar\duck.json -o C:\gerar\Teste-Setup.exe"), (Get-Item C:\gerar\Teste-Setup.exe -ErrorAction SilentlyContinue).Length
 }
 & $mp -Scan -ScanType 3 -File C:\gerar\Teste-Setup.exe -DisableRemediation | Out-String
-foreach ($d in "Duck", "Commitly") { Start-Process "$env:LOCALAPPDATA\$d\uninstall.exe" -ArgumentList "/S" -Wait }
+foreach ($d in "Duck", "Commitly") { "tirar o {0}: {1}" -f $d, (Run "$env:LOCALAPPDATA\$d\uninstall.exe" "/S") }
 Start-Sleep 20
 "== Detecções"
 Get-MpThreatDetection | Format-List ThreatID, InitialDetectionTime, ProcessName, Resources, ActionSuccess | Out-String
