@@ -1,5 +1,5 @@
 // Sem endereço, os botões viram "chega em breve".
-const BAIXAR = { url: 'Duck-Setup.exe', tamanho: '1,4 MB' };
+const BAIXAR = { url: 'Duck-Setup.exe', tamanho: '0,9 MB' };
 const $ = q => document.querySelector(q), parado = matchMedia('(prefers-reduced-motion: reduce)');
 const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
 document.querySelectorAll('[data-baixar]').forEach((el, i) => {
